@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Team – Minnesota Boys High School Basketball</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7fb;--card:#fff;--text:#14213d;--muted:#5b6475;--line:#dde1ea;--accent:#1f3864;--chip:#eaeef7;
+--c1:#0b7a4b;--c2:#1d5fbf;--c3:#8a3fb8;--c4:#b4501a;--c0:#6b7280;--warn:#9a6700;--win:#0b7a4b;--loss:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#10141c;--card:#181e29;--text:#eef1f7;--muted:#9aa4b8;--line:#2b3445;--accent:#8fb0ff;--chip:#232c3d;
+--c1:#4cd08f;--c2:#79a8ff;--c3:#c99cf0;--c4:#ff9a5c;--c0:#9aa4b8;--warn:#e3b341;--win:#4cd08f;--loss:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+a{color:var(--accent)}
+.back{font-size:.85rem;font-weight:600;text-decoration:none}
+h1{font-size:1.35rem;margin:8px 0 2px}
+.sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cl{font-size:.7rem;font-weight:800;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:3px;background:var(--chip)}
+.k1{color:var(--c1)}.k2{color:var(--c2)}.k3{color:var(--c3)}.k4{color:var(--c4)}.k0{color:var(--c0)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;text-decoration:none;font-weight:600;font-size:.9rem}
+.btn small{font-weight:400;color:var(--muted)}
+.th{font-size:1.05rem;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:9px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.stat b{display:block;font-size:1.15rem}
+.stat span{color:var(--muted);font-size:.78rem}
+.row{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.d{color:var(--muted);font-size:.82rem;min-width:84px}
+.g{flex:1;min-width:0}
+.meta{color:var(--muted);font-size:.82rem}
+.meta a{text-decoration:none;font-weight:600}
+.opp a{text-decoration:none;color:var(--text);font-weight:600}
+.opp a:hover{text-decoration:underline}
+.res{font-weight:700;white-space:nowrap}
+.W{color:var(--win)}.L{color:var(--loss)}
+.tag{font-size:.68rem;font-weight:700;border-radius:999px;padding:1px 7px;background:var(--chip);color:var(--muted);margin-left:4px;white-space:nowrap}
+.past{opacity:.62}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:7px 9px;text-align:right;white-space:nowrap;border-top:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;border-top:0;font-size:.76rem}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:left}
+tr.chg td{border-top:2px solid var(--accent)}
+.note{color:var(--muted);font-size:.8rem}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
+.search input{width:100%;font:inherit;color:var(--text);border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;margin-bottom:12px}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;font:inherit;font-size:.88rem;color:var(--text);border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 4px;cursor:pointer}
+.seg button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.tl{columns:2 220px;column-gap:16px}
+.tl a{display:block;padding:5px 0;text-decoration:none;color:var(--text);break-inside:avoid}
+.tl a span{color:var(--muted);font-size:.8rem}
+.more{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:10px;padding:7px 12px;cursor:pointer;margin-top:4px}
+.foot{color:var(--muted);font-size:.75rem;margin-top:22px}
+</style></head><body><main>
+<a class="back" href="/">‹ All games by day</a> &nbsp;·&nbsp; <a class="back" href="/teams">All teams</a>
+<div id="app"><div class="empty" style="margin-top:14px">Loading…</div></div>
+<p class="foot">This season’s schedule, stream links and roster links come from the same data as the games-by-day page (Bound, Strib Varsity and the 2026–27 Stream Link + Roster Database). Stream links follow the host site. Past seasons, records and results come from <a href="https://www.minnesota-scores.net/boys-sports/basketball/section-standings" target="_blank" rel="noopener">Minnesota-Scores.net</a> standings (2004–05 onward); a co-op or renamed program is shown under its current name. Section champions are marked only for seasons where the site tracks playoff eliminations. Times and dates can change, so confirm with the host school.</p>
+</main>
+<script>
+var CN=["","A","AA","AAA","AAAA"],D,H,T,V,VH,G,E;
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function slug(n){return String(n).toLowerCase().replace(/&/g," and ").replace(/['’.]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function tlink(n){return '/team/'+slug(n)}
+function chip(c){return c?'<span class="cl k'+c+'">'+CN[c]+'</span>':''}
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
+function fd(s,yr){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(undefined,yr?{month:"short",day:"numeric",year:"numeric"}:{weekday:"short",month:"short",day:"numeric"})}
+function inc(r){var o=wl(r[4]);return o[0]+o[1]<10&&r[0]!=="2020-21"}
+function wl(s){var m=/^(\d+)-(\d+)/.exec(s||"");return m?[+m[1],+m[2]]:[0,0]}
+function pct(w,l){return w+l?(w/(w+l)).toFixed(3).replace(/^0/,""):"–"}
+function feed(s,who){return '<div class="meta"><a href="'+esc(s[5])+'" target="_blank" rel="noopener">▶ '+esc(s[4])+who+'</a>'+(s[6]==="Yes"?' · subscription':s[6]==="No"?' · free':'')+'</div>'}
+function strm(g){var vh=VH[g[4]];
+  if(vh>=0){var s=T[vh];if(vh===g[3])return s[5]?feed(s,""):"";
+    if(!s[5])return '<div class="meta">At '+esc(s[0])+' · no stream listed</div>';
+    return feed(s,vh===g[2]?" ("+esc(s[0])+" feed)":" ("+esc(s[0])+" – host site)")}
+  if(vh===-2)return '<div class="meta">Neutral site · no school stream listed</div>';
+  var h=T[g[3]],a=T[g[2]];if(h[5])return feed(h,"");if(a[5])return feed(a," ("+esc(a[0])+" feed)");return ""}
+function opp(i){return '<span class="opp"><a href="'+tlink(T[i][0])+'">'+esc(T[i][0])+'</a></span>'+chip(T[i][1])}
+
+function teamList(){
+  document.title="Teams – Minnesota Boys High School Basketball";
+  var app=document.getElementById("app"),filt=0,q="";
+  var used={};G.forEach(function(g){used[g[2]]=1;used[g[3]]=1});
+  var list=T.map(function(t,i){return i}).filter(function(i){return T[i][7]||(used[i]&&T[i][1])}).sort(function(a,b){return T[a][0].localeCompare(T[b][0])});
+  app.innerHTML='<h1>Teams</h1><p class="sub">'+list.length+' Minnesota programs · schedule, streams, rosters and history</p>'+
+    '<div class="seg" id="seg"><button data-f="0" class="on">All</button><button data-f="1">Class A</button><button data-f="2">AA</button><button data-f="3">AAA</button><button data-f="4">AAAA</button></div>'+
+    '<div class="search"><input id="q" type="search" placeholder="Find a team, section or conference" autocomplete="off"></div><div class="tl" id="tl"></div>';
+  function draw(){document.getElementById("tl").innerHTML=list.filter(function(i){var t=T[i];return(!filt||t[1]===filt)&&(!q||(t[0]+" "+t[2]+" "+t[3]).toLowerCase().indexOf(q)>=0)})
+    .map(function(i){var t=T[i];return '<a href="'+tlink(t[0])+'">'+esc(t[0])+chip(t[1])+'<br><span>'+esc([t[2]?"Section "+t[2]:"",t[3]].filter(Boolean).join(" · "))+'</span></a>'}).join("")||'<div class="empty">No teams match.</div>'}
+  document.getElementById("q").oninput=function(e){q=e.target.value.trim().toLowerCase();draw()};
+  Array.prototype.forEach.call(document.querySelectorAll("#seg button"),function(b){b.onclick=function(){filt=+b.getAttribute("data-f");Array.prototype.forEach.call(document.querySelectorAll("#seg button"),function(x){x.classList.toggle("on",x===b)});draw()}});
+  draw();
+}
+
+function teamPage(ti){
+  var t=T[ti],h=(H.teams||{})[t[0]]||{h:[]},app=document.getElementById("app"),today=iso(new Date());
+  document.title=t[0]+" Boys Basketball – Schedule, Streams & History";
+  var x='<h1>'+esc(t[0])+chip(t[1])+'</h1><p class="sub">'+esc([t[1]?"Class "+CN[t[1]]:"",t[2]?"Section "+t[2]:"",t[3]].filter(Boolean).join(" · ")||"Out-of-state or non-MSHSL program")+'</p>';
+  var L=[];if(t[5])L.push('<a class="btn" href="'+esc(t[5])+'" target="_blank" rel="noopener">▶ Watch on '+esc(t[4])+(t[6]==="Yes"?' <small>· subscription</small>':t[6]==="No"?' <small>· free</small>':'')+'</a>');
+  if(t[8])L.push('<a class="btn" href="'+esc(t[8])+'" target="_blank" rel="noopener">Roster</a>');
+  if(L.length)x+='<div class="links">'+L.join("")+'</div>';else if(t[7])x+='<p class="note">No stream or roster link listed yet.</p>';
+  // ---- this season
+  var mine=G.filter(function(g){return g[2]===ti||g[3]===ti});
+  var evs=E.filter(function(e){return e[3].indexOf(ti)>=0});
+  var items=mine.map(function(g){return{d:g[0],g:g}}).concat(evs.map(function(e){return{d:e[0],e:e}})).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+  var up=items.filter(function(i){return i.d>=today}),past=items.filter(function(i){return i.d<today});
+  x+='<h2 class="th">2026–27 schedule <span class="note">· '+mine.length+' games'+(up.length?', '+up.length+' upcoming':'')+'</span></h2>';
+  function row(i,ps){if(i.g){var g=i.g,home=g[3]===ti,o=home?g[2]:g[3];
+      return '<div class="row'+(ps?' past':'')+'"><div class="d">'+esc(fd(g[0]))+'<br>'+esc(g[1]||"TBA")+'</div><div class="g">'+(home?'vs ':'at ')+opp(o)+
+        (g[5]===1?'<span class="tag">'+esc(t[3])+'</span>':g[5]===2?'<span class="tag">Conference</span>':'')+
+        (V[g[4]]?'<div class="meta">'+esc(V[g[4]])+'</div>':'')+(ps?'':strm(g))+(g[8]?'<div class="meta"><i>'+esc(g[8])+'</i></div>':'')+'</div></div>'}
+    var e=i.e;return '<div class="row'+(ps?' past':'')+'"><div class="d">'+esc(fd(e[0]))+'<br>'+esc(e[1]||"TBA")+'</div><div class="g"><b>'+esc(e[2])+'</b><span class="tag">Event</span>'+
+      (V[e[4]]?'<div class="meta">'+esc(V[e[4]])+'</div>':'')+'</div></div>'}
+  x+=items.length?'<div class="card">'+(past.length?'<div id="pastw" style="display:none">'+past.map(function(i){return row(i,1)}).join("")+'</div><button class="more" id="pastb">Show '+past.length+' earlier game'+(past.length>1?'s':'')+'</button>':'')+
+    up.map(function(i){return row(i,0)}).join("")+(up.length?'':'<div class="note" style="padding-top:8px">No more games listed this season.</div>')+'</div>':'<div class="empty">No 2026–27 games listed.</div>';
+  // ---- history
+  var hs=h.h||[];
+  if(hs.length){
+    var W=0,Lo=0,SW=0,SL=0,win=0,best=null,cls={},secs={},champ=0;
+    hs.forEach(function(r){var o=wl(r[4]),s=wl(r[3]);W+=o[0];Lo+=o[1];SW+=s[0];SL+=s[1];if(o[0]>o[1])win++;cls[r[1]]=1;secs[r[2]]=1;if(r[9]===1)champ++;
+      if(o[0]+o[1]>=10&&(!best||o[0]/(o[0]+o[1])>best.p))best={p:o[0]/(o[0]+o[1]),r:r}});
+    var span=hs[0][0]+" to "+hs[hs.length-1][0];
+    x+='<h2 class="th">Program history <span class="note">· '+esc(span)+'</span></h2><div class="stats">'+
+      '<div class="stat"><b>'+W+'–'+Lo+'</b><span>All-time record ('+pct(W,Lo)+')</span></div>'+
+      '<div class="stat"><b>'+SW+'–'+SL+'</b><span>Section games ('+pct(SW,SL)+')</span></div>'+
+      '<div class="stat"><b>'+win+' of '+hs.length+'</b><span>Winning seasons</span></div>'+
+      (best?'<div class="stat"><b>'+esc(best.r[4])+'</b><span>Best season ('+esc(best.r[0])+')</span></div>':'')+
+      '<div class="stat"><b>'+Object.keys(cls).map(function(c){return c}).join(", ")+'</b><span>Class'+(Object.keys(cls).length>1?'es':'')+' played in</span></div>'+
+      (champ?'<div class="stat"><b>'+champ+'</b><span>Section titles ('+esc((H.marked||[]).join(", "))+')</span></div>':'')+'</div>';
+    x+='<div class="tw"><table><thead><tr><th>Season</th><th>Class</th><th>Section</th><th>Overall</th><th>Sect.</th><th>PPG</th><th>Opp</th><th>QRF #</th><th>Playoffs</th></tr></thead><tbody>'+
+      hs.slice().reverse().map(function(r,k,a){var pv=a[k-1],chg=pv&&(pv[1]!==r[1]);
+        return '<tr'+(chg?' class="chg" title="Class change"':'')+'><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td><b>'+esc(r[4])+'</b>'+(inc(r)?'*':'')+'</td><td>'+esc(r[3])+'</td><td>'+(r[5]==null?'–':r[5].toFixed(1))+'</td><td>'+(r[6]==null?'–':r[6].toFixed(1))+'</td><td>'+(r[7]||'–')+'</td><td>'+
+          (r[9]===1?'Section champ':r[9]===0?(r[8]?'#'+r[8]+' seed':'Out'):(r[8]?'#'+r[8]+' seed':''))+'</td></tr>'}).join("")+'</tbody></table></div>'+
+      '<p class="note">PPG and Opp are average points scored and allowed. QRF # is the season-ending QRF rank in the class. A heavier line marks a class change.'+(hs.some(inc)?' * Minnesota-Scores.net has an incomplete set of results for this season.':'')+'</p>';
+  }else if(t[7])x+='<h2 class="th">Program history</h2><div class="empty">No past seasons found for this program.</div>';
+  // ---- last season games
+  var p=h.prev;
+  if(p&&p.g&&p.g.length){var w=0,l=0;p.g.forEach(function(g){if(g[4]==="W")w++;else if(g[4]==="L")l++});
+    x+='<h2 class="th">'+esc(p.season.replace("-","–"))+' results <span class="note">· '+w+'–'+l+(p.conf?' · '+esc(p.conf):'')+'</span></h2><div class="card">'+
+      p.g.map(function(g){var on=g[3]?'<span class="opp"><a href="'+tlink(g[2])+'">'+esc(g[2])+'</a></span>':esc(g[2]);
+        return '<div class="row"><div class="d">'+esc(fd(g[0],0))+'</div><div class="g">'+(g[1]==="@"?"at ":g[1]==="v"?"vs ":"")+on+
+          (g[9]?'<span class="tag">'+(/State/.test(g[9])?'State tournament':'Section playoffs')+'</span>':g[8]?'<span class="tag">Section</span>':'')+(g[7]?'<span class="tag">Conf</span>':'')+'</div>'+
+          '<div class="res '+esc(g[4])+'">'+esc(g[4])+(g[5]!=null?' '+g[5]+'–'+g[6]:'')+'</div></div>'}).join("")+'</div>';
+  }
+  app.innerHTML=x;
+  var pb=document.getElementById("pastb");if(pb)pb.onclick=function(){document.getElementById("pastw").style.display="";pb.style.display="none"};
+}
+
+function route(){
+  var m=/\/team\/([^\/?#]+)/.exec(location.pathname),s=m?decodeURIComponent(m[1]):new URLSearchParams(location.search).get("t");
+  if(!s)return teamList();
+  var i=T.findIndex(function(t){return slug(t[0])===slug(s)});
+  if(i<0){document.getElementById("app").innerHTML='<div class="empty" style="margin-top:14px">Team not found. <a href="/teams">See all teams</a>.</div>';return}
+  teamPage(i);
+}
+Promise.all([fetch("/games.json").then(function(r){return r.json()}),fetch("/history.json").then(function(r){return r.ok?r.json():{teams:{}}}).catch(function(){return{teams:{}}})])
+.then(function(a){D=a[0];H=a[1];T=D.T;V=D.V;VH=D.VH||[];G=D.G;E=D.E;route()})
+.catch(function(){document.getElementById("app").innerHTML='<div class="empty" style="margin-top:14px">Couldn’t load the team data. Try reloading the page.</div>'});
+</script></body></html>

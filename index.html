@@ -47,10 +47,12 @@ button,.date input,.search input{font:inherit;color:var(--text)}
 .foot{color:var(--muted);font-size:.75rem;margin-top:18px}
 .foot a{color:var(--accent)}
 .meta a{color:var(--accent);text-decoration:none;font-weight:600}
+.tn{color:inherit;text-decoration:none}
+.tn:hover{text-decoration:underline}
 .tools select{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 8px;font:inherit;font-size:.88rem;max-width:42%}
 </style></head><body><main>
 <h1>Minnesota Boys High School Basketball</h1>
-<p class="sub">Varsity games by day, 2026–27 · all times Central <br><a href="watchability.html" style="color:var(--accent);font-weight:600;text-decoration:none">RJ Watchability Index →</a> &nbsp;·&nbsp; <a href="platter.html" style="color:var(--accent);font-weight:600;text-decoration:none">Platter de Czar →</a></p>
+<p class="sub">Varsity games by day, 2026–27 · all times Central <br><a href='/watchability' style='color:var(--accent);font-weight:600;text-decoration:none'>RJ Watchability Index →</a> &nbsp;·&nbsp; <a href='/platter' style='color:var(--accent);font-weight:600;text-decoration:none'>Platter de Czar →</a> &nbsp;·&nbsp; <a href='/teams' style='color:var(--accent);font-weight:600;text-decoration:none'>Teams →</a></p>
 <div class="bar"><button id="prev" aria-label="Previous day">‹</button><div class="date"><label id="dlabel" for="dpick"></label><input type="date" id="dpick" aria-label="Pick a date"></div><button id="next" aria-label="Next day">›</button><button id="today">Today</button></div>
 <div class="seg" id="seg"><button data-f="0" class="on">All</button><button data-f="1">Class A</button><button data-f="2">AA</button><button data-f="3">AAA</button><button data-f="4">AAAA</button></div>
 <div class="tools"><div class="search"><input id="q" type="search" placeholder="Filter by team or site" autocomplete="off"></div><select id="cf" aria-label="Conference"><option value="">All conferences</option></select></div>
@@ -58,7 +60,7 @@ button,.date input,.search input{font:inherit;color:var(--text)}
 <p class="count" id="count"></p>
 <div id="list"><div class="empty">Loading schedule…</div></div>
 <div id="events"></div>
-<p class="foot">Schedules are refreshed every few days from <a href="https://www.gobound.com/mn/mshsl/boysbasketball/scores/2026-27?level=varsity" target="_blank" rel="noopener">Bound</a> and cross-checked against the <a href="https://varsity.startribune.com/sports/boys-basketball/scores-schedules" target="_blank" rel="noopener">Strib Varsity basketball hub</a>. Games on only one site are labeled, and where the two sites list different tip times, Bound’s time is shown with the Strib Varsity time noted. Team classes, sections, conferences, stream links and roster links come from the 2026–27 Stream Link + Roster Database; hover a class chip for the team’s section and conference. Stream links follow the host site: the school whose gym the game is in, which for tournaments, scrimmages and showcase sessions may be neither team. Games at college or arena venues are marked as neutral sites. Conference and class filters show a game when either team matches. Out-of-state and non-MSHSL opponents have no class. Times and dates can change, so confirm with the host school.</p>
+<p class="foot">Schedules are refreshed every few days from <a href="https://www.gobound.com/mn/mshsl/boysbasketball/scores/2026-27?level=varsity" target="_blank" rel="noopener">Bound</a> and cross-checked against the <a href="https://varsity.startribune.com/sports/boys-basketball/scores-schedules" target="_blank" rel="noopener">Strib Varsity basketball hub</a>. Games on only one site are labeled, and where the two sites list different tip times, Bound’s time is shown with the Strib Varsity time noted. Team classes, sections, conferences, stream links and roster links come from the 2026–27 Stream Link + Roster Database; hover a class chip for the team’s section and conference, or tap a team name for its page with the full schedule, stream and roster links, and program history from Minnesota-Scores.net. Stream links follow the host site: the school whose gym the game is in, which for tournaments, scrimmages and showcase sessions may be neither team. Games at college or arena venues are marked as neutral sites. Conference and class filters show a game when either team matches. Out-of-state and non-MSHSL opponents have no class. Times and dates can change, so confirm with the host school.</p>
 </main>
 <script>
 var T=[],V=[],VH=[],G=[],E=[],days=[],filt=0,q="",confOnly=false,cfName="",strmOnly=false;
@@ -67,7 +69,8 @@ function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m
 function lab(s){var p=s.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]);return d.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric",year:"numeric"})}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var cur=iso(new Date());
-function team(i,home){var t=T[i];var n=esc(t[0]);var tip=[t[2]?"Section "+t[2]:"",t[3]].filter(Boolean).join(" · ");return n+(t[1]?'<span class="cl k'+t[1]+'" title="'+esc(tip)+'">'+CN[t[1]]+'</span>':'')}
+function slug(n){return String(n).toLowerCase().replace(/&/g," and ").replace(/['’.]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function team(i,home){var t=T[i];var n='<a class="tn" href="/team/'+slug(t[0])+'">'+esc(t[0])+'</a>';var tip=[t[2]?"Section "+t[2]:"",t[3]].filter(Boolean).join(" · ");return n+(t[1]?'<span class="cl k'+t[1]+'" title="'+esc(tip)+'">'+CN[t[1]]+'</span>':'')}
 function feed(s,who){return '<div class="meta"><a href="'+esc(s[5])+'" target="_blank" rel="noopener">▶ '+esc(s[4])+who+'</a>'+(s[6]==="Yes"?' · subscription':s[6]==="No"?' · free':'')+'</div>'}
 function strm(g){var vh=VH[g[4]];
   if(vh>=0){var s=T[vh];if(vh===g[3])return s[5]?feed(s,""):"";
