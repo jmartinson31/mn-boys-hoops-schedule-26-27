@@ -49,7 +49,7 @@ th,td{padding:7px 9px;text-align:right;white-space:nowrap;border-top:1px solid v
 th{color:var(--muted);font-weight:600;border-top:0;font-size:.76rem}
 th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:left}
 tr.chg td{border-top:2px solid var(--accent)}
-td.po{white-space:normal;min-width:150px;text-align:left}
+td.po,th.po{white-space:normal;min-width:150px;text-align:left!important}
 .note{color:var(--muted);font-size:.8rem}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
 .search input{width:100%;font:inherit;color:var(--text);border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;margin-bottom:12px}
@@ -76,7 +76,7 @@ function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m
 function fd(s,yr){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(undefined,yr?{month:"short",day:"numeric",year:"numeric"}:{weekday:"short",month:"short",day:"numeric"})}
 var FIN={C:'<b>Section champion</b>',F:'Section finalist',SF:'Section semifinalist',QF:'Section quarterfinalist',R1:'1st round'};
 function fin(r){return r[10]||(r[9]===1?'C':null)}
-function po(r){var p=[];if(r[8])p.push('#'+r[8]+' seed');var f=fin(r);if(f)p.push(FIN[f]);if(r[11])p.push(esc(r[11]));return p.join(' · ')||'–'}
+function po(r){var p=[];if(r[8])p.push('#'+r[8]+' seed');var f=fin(r);if(f)p.push(FIN[f]);if(r[11])p.push(esc(r[11]));else if(f==='C'&&r[0]==='2019-20')p.push('State tournament cancelled (COVID)');return p.join(' · ')||'–'}
 function inc(r){var o=wl(r[4]);return o[0]+o[1]<10&&r[0]!=="2020-21"}
 function wl(s){var m=/^(\d+)-(\d+)/.exec(s||"");return m?[+m[1],+m[2]]:[0,0]}
 function pct(w,l){return w+l?(w/(w+l)).toFixed(3).replace(/^0/,""):"–"}
@@ -158,10 +158,9 @@ function teamPage(ti){
       '<div class="stat"><b>'+Object.keys(cls).map(function(c){return c}).join(", ")+'</b><span>Class'+(Object.keys(cls).length>1?'es':'')+' played in</span></div>'+
       (poFrom?'<div class="stat"><b>'+champ+'</b><span>Section titles since '+esc(poFrom)+'</span></div>':'')+
       (poFrom?'<div class="stat"><b>'+stt+'</b><span>State tournament trips since '+esc(poFrom)+'</span></div>':'')+'</div>';
-    x+='<div class="tw"><table><thead><tr><th>Season</th><th>Class</th><th>Section</th><th>Overall</th><th>Sect.</th><th>PPG</th><th>Opp</th><th>QRF #</th><th>Playoffs</th></tr></thead><tbody>'+
+    x+='<div class="tw"><table><thead><tr><th>Season</th><th>Class</th><th>Section</th><th>Overall</th><th class="po">Playoffs</th><th>Sect.</th><th>PPG</th><th>Opp</th><th>QRF #</th></tr></thead><tbody>'+
       hs.slice().reverse().map(function(r,k,a){var pv=a[k-1],chg=pv&&(pv[1]!==r[1]);
-        return '<tr'+(chg?' class="chg" title="Class change"':'')+'><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td><b>'+esc(r[4])+'</b>'+(inc(r)?'*':'')+'</td><td>'+esc(r[3])+'</td><td>'+(r[5]==null?'–':r[5].toFixed(1))+'</td><td>'+(r[6]==null?'–':r[6].toFixed(1))+'</td><td>'+(r[7]||'–')+'</td><td class="po">'+
-          po(r)+'</td></tr>'}).join("")+'</tbody></table></div>'+
+        return '<tr'+(chg?' class="chg" title="Class change"':'')+'><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td><b>'+esc(r[4])+'</b>'+(inc(r)?'*':'')+'</td><td class="po">'+po(r)+'</td><td>'+esc(r[3])+'</td><td>'+(r[5]==null?'–':r[5].toFixed(1))+'</td><td>'+(r[6]==null?'–':r[6].toFixed(1))+'</td><td>'+(r[7]||'–')+'</td></tr>'}).join("")+'</tbody></table></div>'+
       '<p class="note">PPG and Opp are average points scored and allowed. QRF # is the season-ending QRF rank in the class. Playoffs shows the section seed, how far the team went in the section tournament and, for section champions, the state tournament finish. A heavier line marks a class change.'+(hs.some(inc)?' * Minnesota-Scores.net has an incomplete set of results for this season.':'')+'</p>';
   }else if(t[7])x+='<h2 class="th">Program history</h2><div class="empty">No past seasons found for this program.</div>';
   // ---- last season games
