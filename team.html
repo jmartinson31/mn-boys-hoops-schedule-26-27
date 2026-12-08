@@ -27,6 +27,10 @@ h1{font-size:1.35rem;margin:8px 0 2px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .stat b{display:block;font-size:1.15rem}
 .stat span{color:var(--muted);font-size:.78rem}
+.rc{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.rc .stat{padding:7px 10px}
+.rc .stat b{font-size:1.02rem}
+.rc .stat span{font-size:.72rem;line-height:1.25;display:block}
 .row{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
 .d{color:var(--muted);font-size:.82rem;min-width:84px}
@@ -103,6 +107,18 @@ function teamPage(ti){
   var L=[];if(t[5])L.push('<a class="btn" href="'+esc(t[5])+'" target="_blank" rel="noopener">▶ Watch on '+esc(t[4])+(t[6]==="Yes"?' <small>· subscription</small>':t[6]==="No"?' <small>· free</small>':'')+'</a>');
   if(t[8])L.push('<a class="btn" href="'+esc(t[8])+'" target="_blank" rel="noopener">Roster</a>');
   if(L.length)x+='<div class="links">'+L.join("")+'</div>';else if(t[7])x+='<p class="note">No stream or roster link listed yet.</p>';
+  // ---- current-season records (final scores only)
+  var mineAll=G.filter(function(g){return g[2]===ti||g[3]===ti});
+  var sec=function(i){return (T[i][2]||"").replace(/-.*$/,"")},R={o:[0,0],c:[0,0],s:[0,0],k:[[0,0],[0,0],[0,0],[0,0],[0,0]]};
+  mineAll.forEach(function(g){if(!g[9])return;var home=g[3]===ti,o=home?g[2]:g[3],q=g[9].split("-"),us=+(home?q[1]:q[0]),th=+(home?q[0]:q[1]);if(us===th)return;var w=us>th?0:1;
+    R.o[w]++;if(g[5])R.c[w]++;if(sec(ti)&&sec(ti)===sec(o)&&T[o][1]===t[1])R.s[w]++;R.k[T[o][1]||0][w]++});
+  var rt=function(r){return r[0]+"–"+r[1]};
+  x+='<h2 class="th">2026–27 records <span class="note">· final scores so far</span></h2><div class="stats rc">'+
+    '<div class="stat"><b>'+rt(R.o)+'</b><span>Overall</span></div>'+
+    (t[3]&&t[3]!=="Independent"?'<div class="stat"><b>'+rt(R.c)+'</b><span>Conference · '+esc(t[3])+'</span></div>':'')+
+    (sec(ti)?'<div class="stat"><b>'+rt(R.s)+'</b><span>Section '+esc(sec(ti))+'</span></div>':'')+
+    [1,2,3,4].map(function(c){return '<div class="stat"><b>'+rt(R.k[c])+'</b><span>vs Class '+CN[c]+'</span></div>'}).join("")+
+    (R.k[0][0]+R.k[0][1]?'<div class="stat"><b>'+rt(R.k[0])+'</b><span>vs out-of-state / other</span></div>':'')+'</div>';
   // ---- this season
   var mine=G.filter(function(g){return g[2]===ti||g[3]===ti});
   var evs=E.filter(function(e){return e[3].indexOf(ti)>=0});
