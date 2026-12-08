@@ -49,6 +49,7 @@ th,td{padding:7px 9px;text-align:right;white-space:nowrap;border-top:1px solid v
 th{color:var(--muted);font-weight:600;border-top:0;font-size:.76rem}
 th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:left}
 tr.chg td{border-top:2px solid var(--accent)}
+td.po{white-space:normal;min-width:150px;text-align:left}
 .note{color:var(--muted);font-size:.8rem}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
 .search input{width:100%;font:inherit;color:var(--text);border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;margin-bottom:12px}
@@ -63,7 +64,7 @@ tr.chg td{border-top:2px solid var(--accent)}
 </style></head><body><main>
 <a class="back" href="/">‹ All games by day</a> &nbsp;·&nbsp; <a class="back" href="/teams">All teams</a>
 <div id="app"><div class="empty" style="margin-top:14px">Loading…</div></div>
-<p class="foot">This season’s schedule, stream links and roster links come from the same data as the games-by-day page (Bound, Strib Varsity and the 2026–27 Stream Link + Roster Database). Stream links follow the host site. Past seasons, records and results come from <a href="https://www.minnesota-scores.net/boys-sports/basketball/section-standings" target="_blank" rel="noopener">Minnesota-Scores.net</a> standings (2004–05 onward); a co-op or renamed program is shown under its current name. Section champions are marked only for seasons where the site tracks playoff eliminations. Times and dates can change, so confirm with the host school.</p>
+<p class="foot">This season’s schedule, stream links and roster links come from the same data as the games-by-day page (Bound, Strib Varsity and the 2026–27 Stream Link + Roster Database). Stream links follow the host site. Past seasons, records and results come from <a href="https://www.minnesota-scores.net/boys-sports/basketball/section-standings" target="_blank" rel="noopener">Minnesota-Scores.net</a> standings (2004–05 onward); a co-op or renamed program is shown under its current name. Section playoff finishes and state results come from each team’s playoff games on Minnesota-Scores.net, which has them from 2009–10 on; a team that won its last section game is the section champion. Times and dates can change, so confirm with the host school.</p>
 </main>
 <script>
 var CN=["","A","AA","AAA","AAAA"],D,H,T,V,VH,G,E;
@@ -73,6 +74,9 @@ function tlink(n){return '/team/'+slug(n)}
 function chip(c){return c?'<span class="cl k'+c+'">'+CN[c]+'</span>':''}
 function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
 function fd(s,yr){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(undefined,yr?{month:"short",day:"numeric",year:"numeric"}:{weekday:"short",month:"short",day:"numeric"})}
+var FIN={C:'<b>Section champion</b>',F:'Section finalist',SF:'Section semifinalist',QF:'Section quarterfinalist',R1:'1st round'};
+function fin(r){return r[10]||(r[9]===1?'C':null)}
+function po(r){var p=[];if(r[8])p.push('#'+r[8]+' seed');var f=fin(r);if(f)p.push(FIN[f]);if(r[11])p.push(esc(r[11]));return p.join(' · ')||'–'}
 function inc(r){var o=wl(r[4]);return o[0]+o[1]<10&&r[0]!=="2020-21"}
 function wl(s){var m=/^(\d+)-(\d+)/.exec(s||"");return m?[+m[1],+m[2]]:[0,0]}
 function pct(w,l){return w+l?(w/(w+l)).toFixed(3).replace(/^0/,""):"–"}
@@ -85,6 +89,10 @@ function strm(g){var vh=VH[g[4]];
   var h=T[g[3]],a=T[g[2]];if(h[5])return feed(h,"");if(a[5])return feed(a," ("+esc(a[0])+" feed)");return ""}
 function opp(i){return '<span class="opp"><a href="'+tlink(T[i][0])+'">'+esc(T[i][0])+'</a></span>'+chip(T[i][1])}
 
+var NKEEP=/postpon|resched|make.?up|moved|time change|changed to|cancel|strib varsity lists|classic|tourn|showcase|tip.?off|invit|breakdown|shootout|jamboree|crossover|clash|\bcup\b|super saturday|big stage|scrimmage|double.?header|\bdh\b|varsity only|no jv|non.?con|^(@|at)\s|\b\d{1,2}(:\d\d)?\s?(am|pm)\b|\b\d{1,2}:\d\d\b/i;
+var NRM=[/\s*[-–;]?\s*[^-–;]*\b(halftime|half time|recognition)\b.*$/i,/\btheme:?[^·;,]*/gi,/\b(parents?'?s?|senior|youth|alumni|family|faculty|staff|teacher(\/staff)?|sponsor)\s+(appreciation\s+)?night\b/gi,/\bcoaches vs\.? cancer\b/gi];
+function cleanNote(n){return String(n||"").split(" · ").map(function(p){if(!NKEEP.test(p))return"";var m=/^\s*(non.?conference|non.?con)(\s+game)?\s*theme/i.exec(p);if(m)p=m[1]+(m[2]||"");
+  NRM.forEach(function(r){p=p.replace(r,"")});p=p.replace(/\s*[;,\/&\-–]+\s*$/,"").replace(/^\s*[;,\/&\-–]+\s*/,"").replace(/\(\s*\)/g,"").replace(/\s{2,}/g," ").trim();return p&&NKEEP.test(p)?p:""}).filter(Boolean).join(" · ")}
 function teamList(){
   document.title="Teams – Minnesota Boys High School Basketball";
   var app=document.getElementById("app"),filt=0,q="";
@@ -130,7 +138,7 @@ function teamPage(ti){
       if(g[9]){var q=g[9].split('-'),us=+(home?q[1]:q[0]),th=+(home?q[0]:q[1]),rr=us>th?'W':us<th?'L':'T';rs='<div class="res '+rr+'">'+rr+' '+us+'–'+th+'</div>'}
       return '<div class="row'+(ps&&!rs?' past':'')+'"><div class="d">'+esc(fd(g[0]))+'<br>'+esc(g[1]||"TBA")+'</div><div class="g">'+(home?'vs ':'at ')+opp(o)+
         (g[5]===1?'<span class="tag">'+esc(t[3])+'</span>':g[5]===2?'<span class="tag">Conference</span>':'')+
-        (V[g[4]]?'<div class="meta">'+esc(V[g[4]])+'</div>':'')+(ps?'':strm(g))+(g[8]?'<div class="meta"><i>'+esc(g[8])+'</i></div>':'')+'</div>'+rs+'</div>'}
+        (V[g[4]]?'<div class="meta">'+esc(V[g[4]])+'</div>':'')+(ps?'':strm(g))+(cleanNote(g[8])?'<div class="meta"><i>'+esc(cleanNote(g[8]))+'</i></div>':'')+'</div>'+rs+'</div>'}
     var e=i.e;return '<div class="row'+(ps?' past':'')+'"><div class="d">'+esc(fd(e[0]))+'<br>'+esc(e[1]||"TBA")+'</div><div class="g"><b>'+esc(e[2])+'</b><span class="tag">Event</span>'+
       (V[e[4]]?'<div class="meta">'+esc(V[e[4]])+'</div>':'')+'</div></div>'}
   x+=items.length?'<div class="card">'+(past.length?'<div id="pastw" style="display:none">'+past.map(function(i){return row(i,1)}).join("")+'</div><button class="more" id="pastb">Show '+past.length+' earlier game'+(past.length>1?'s':'')+'</button>':'')+
@@ -138,8 +146,8 @@ function teamPage(ti){
   // ---- history
   var hs=h.h||[];
   if(hs.length){
-    var W=0,Lo=0,SW=0,SL=0,win=0,best=null,cls={},secs={},champ=0;
-    hs.forEach(function(r){var o=wl(r[4]),s=wl(r[3]);W+=o[0];Lo+=o[1];SW+=s[0];SL+=s[1];if(o[0]>o[1])win++;cls[r[1]]=1;secs[r[2]]=1;if(r[9]===1)champ++;
+    var W=0,Lo=0,SW=0,SL=0,win=0,best=null,cls={},secs={},champ=0,stt=0,poFrom=(hs.filter(function(r){return r[10]})[0]||[])[0];
+    hs.forEach(function(r){var o=wl(r[4]),s=wl(r[3]);W+=o[0];Lo+=o[1];SW+=s[0];SL+=s[1];if(o[0]>o[1])win++;cls[r[1]]=1;secs[r[2]]=1;if(fin(r)==='C')champ++;if(r[11])stt++;
       if(o[0]+o[1]>=10&&(!best||o[0]/(o[0]+o[1])>best.p))best={p:o[0]/(o[0]+o[1]),r:r}});
     var span=hs[0][0]+" to "+hs[hs.length-1][0];
     x+='<h2 class="th">Program history <span class="note">· '+esc(span)+'</span></h2><div class="stats">'+
@@ -148,12 +156,13 @@ function teamPage(ti){
       '<div class="stat"><b>'+win+' of '+hs.length+'</b><span>Winning seasons</span></div>'+
       (best?'<div class="stat"><b>'+esc(best.r[4])+'</b><span>Best season ('+esc(best.r[0])+')</span></div>':'')+
       '<div class="stat"><b>'+Object.keys(cls).map(function(c){return c}).join(", ")+'</b><span>Class'+(Object.keys(cls).length>1?'es':'')+' played in</span></div>'+
-      (champ?'<div class="stat"><b>'+champ+'</b><span>Section titles ('+esc((H.marked||[]).join(", "))+')</span></div>':'')+'</div>';
+      (poFrom?'<div class="stat"><b>'+champ+'</b><span>Section titles since '+esc(poFrom)+'</span></div>':'')+
+      (poFrom?'<div class="stat"><b>'+stt+'</b><span>State tournament trips since '+esc(poFrom)+'</span></div>':'')+'</div>';
     x+='<div class="tw"><table><thead><tr><th>Season</th><th>Class</th><th>Section</th><th>Overall</th><th>Sect.</th><th>PPG</th><th>Opp</th><th>QRF #</th><th>Playoffs</th></tr></thead><tbody>'+
       hs.slice().reverse().map(function(r,k,a){var pv=a[k-1],chg=pv&&(pv[1]!==r[1]);
-        return '<tr'+(chg?' class="chg" title="Class change"':'')+'><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td><b>'+esc(r[4])+'</b>'+(inc(r)?'*':'')+'</td><td>'+esc(r[3])+'</td><td>'+(r[5]==null?'–':r[5].toFixed(1))+'</td><td>'+(r[6]==null?'–':r[6].toFixed(1))+'</td><td>'+(r[7]||'–')+'</td><td>'+
-          (r[9]===1?'Section champ':r[9]===0?(r[8]?'#'+r[8]+' seed':'Out'):(r[8]?'#'+r[8]+' seed':''))+'</td></tr>'}).join("")+'</tbody></table></div>'+
-      '<p class="note">PPG and Opp are average points scored and allowed. QRF # is the season-ending QRF rank in the class. A heavier line marks a class change.'+(hs.some(inc)?' * Minnesota-Scores.net has an incomplete set of results for this season.':'')+'</p>';
+        return '<tr'+(chg?' class="chg" title="Class change"':'')+'><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td><b>'+esc(r[4])+'</b>'+(inc(r)?'*':'')+'</td><td>'+esc(r[3])+'</td><td>'+(r[5]==null?'–':r[5].toFixed(1))+'</td><td>'+(r[6]==null?'–':r[6].toFixed(1))+'</td><td>'+(r[7]||'–')+'</td><td class="po">'+
+          po(r)+'</td></tr>'}).join("")+'</tbody></table></div>'+
+      '<p class="note">PPG and Opp are average points scored and allowed. QRF # is the season-ending QRF rank in the class. Playoffs shows the section seed, how far the team went in the section tournament and, for section champions, the state tournament finish. A heavier line marks a class change.'+(hs.some(inc)?' * Minnesota-Scores.net has an incomplete set of results for this season.':'')+'</p>';
   }else if(t[7])x+='<h2 class="th">Program history</h2><div class="empty">No past seasons found for this program.</div>';
   // ---- last season games
   var p=h.prev;

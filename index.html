@@ -97,6 +97,10 @@ function rec(i){return REC[i][0]+"-"+REC[i][1]}
 function sd(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}
 function cell(list,i){return list.map(function(x){if(x[9]){var p=x[9].split("-"),a=+p[0],h=+p[1],us=i===x[2]?a:h,th=i===x[2]?h:a,r=us>th?"W":us<th?"L":"T";
     return '<span class="'+r+'">'+r+' '+us+'–'+th+'</span>'}return '<span class="up">'+esc(sd(x[0]))+'</span>'}).join("<br>")}
+var NKEEP=/postpon|resched|make.?up|moved|time change|changed to|cancel|strib varsity lists|classic|tourn|showcase|tip.?off|invit|breakdown|shootout|jamboree|crossover|clash|\bcup\b|super saturday|big stage|scrimmage|double.?header|\bdh\b|varsity only|no jv|non.?con|^(@|at)\s|\b\d{1,2}(:\d\d)?\s?(am|pm)\b|\b\d{1,2}:\d\d\b/i;
+var NRM=[/\s*[-–;]?\s*[^-–;]*\b(halftime|half time|recognition)\b.*$/i,/\btheme:?[^·;,]*/gi,/\b(parents?'?s?|senior|youth|alumni|family|faculty|staff|teacher(\/staff)?|sponsor)\s+(appreciation\s+)?night\b/gi,/\bcoaches vs\.? cancer\b/gi];
+function cleanNote(n){return String(n||"").split(" · ").map(function(p){if(!NKEEP.test(p))return"";var m=/^\s*(non.?conference|non.?con)(\s+game)?\s*theme/i.exec(p);if(m)p=m[1]+(m[2]||"");
+  NRM.forEach(function(r){p=p.replace(r,"")});p=p.replace(/\s*[;,\/&\-–]+\s*$/,"").replace(/^\s*[;,\/&\-–]+\s*/,"").replace(/\(\s*\)/g,"").replace(/\s{2,}/g," ").trim();return p&&NKEEP.test(p)?p:""}).filter(Boolean).join(" · ")}
 var HIST=null,HWAIT=[];
 function loadHist(cb){if(HIST)return cb();HWAIT.push(cb);if(HWAIT.length>1)return;
   fetch("history.json").then(function(r){return r.ok?r.json():{teams:{}}}).catch(function(){return{teams:{}}}).then(function(d){HIST=d;HWAIT.splice(0).forEach(function(f){f()})})}
@@ -165,13 +169,13 @@ function render(){
       '<div class="teams">'+team(g[2])+' at '+team(g[3],1)+'</div>'+
       (V[g[4]]?'<div class="meta">'+esc(V[g[4]])+'</div>':'')+strm(g)+rost([g[2],g[3]]);
     if(g[7])x+='<div class="warn">Strib Varsity lists '+esc(g[7])+'</div>';
-    if(g[8])x+='<div class="note">'+esc(g[8])+'</div>';
+    var nt=cleanNote(g[8]);if(nt)x+='<div class="note">'+esc(nt)+'</div>';
     x+=h2h(g)+common(g);
     return x+'</div>'}).join(""):'<div class="empty">No head-to-head games listed for this filter — see events below.</div>';
   ee.innerHTML=evs.length?'<h2 class="th">Tournaments, scrimmages &amp; multi-team events</h2>'+evs.map(function(e){
     return '<div class="card ev"><div class="top"><span class="time">'+esc(e[1]||"Time TBA")+'</span><span class="tags"><span class="tag">Event</span></span></div>'+
       '<div class="teams"><b>'+esc(e[2])+'</b></div>'+(e[3].length?'<div class="meta">'+e[3].map(function(i){return team(i)}).join(", ")+'</div>':'')+
-      (V[e[4]]?'<div class="meta">'+esc(V[e[4]])+'</div>':'')+evStrm(e)+rost(e[3])+(e[5]?'<div class="note">'+esc(e[5])+'</div>':'')+'</div>'}).join(""):"";
+      (V[e[4]]?'<div class="meta">'+esc(V[e[4]])+'</div>':'')+evStrm(e)+rost(e[3])+(cleanNote(e[5])?'<div class="note">'+esc(cleanNote(e[5]))+'</div>':'')+'</div>'}).join(""):"";
 }
 function shift(n){var p=cur.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]+n);cur=iso(d);render()}
 document.getElementById("prev").onclick=function(){shift(-1)};
