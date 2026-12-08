@@ -108,11 +108,13 @@ function teamPage(ti){
   var evs=E.filter(function(e){return e[3].indexOf(ti)>=0});
   var items=mine.map(function(g){return{d:g[0],g:g}}).concat(evs.map(function(e){return{d:e[0],e:e}})).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
   var up=items.filter(function(i){return i.d>=today}),past=items.filter(function(i){return i.d<today});
-  x+='<h2 class="th">2026–27 schedule <span class="note">· '+mine.length+' games'+(up.length?', '+up.length+' upcoming':'')+'</span></h2>';
-  function row(i,ps){if(i.g){var g=i.g,home=g[3]===ti,o=home?g[2]:g[3];
-      return '<div class="row'+(ps?' past':'')+'"><div class="d">'+esc(fd(g[0]))+'<br>'+esc(g[1]||"TBA")+'</div><div class="g">'+(home?'vs ':'at ')+opp(o)+
+  var cw=0,cl=0;mine.forEach(function(g){if(g[9]){var q=g[9].split('-'),us=+(g[3]===ti?q[1]:q[0]),th=+(g[3]===ti?q[0]:q[1]);if(us>th)cw++;else if(th>us)cl++}});
+  x+='<h2 class="th">2026–27 schedule <span class="note">· '+(cw+cl?cw+'–'+cl+' · ':'')+mine.length+' games'+(up.length?', '+up.length+' upcoming':'')+'</span></h2>';
+  function row(i,ps){if(i.g){var g=i.g,home=g[3]===ti,o=home?g[2]:g[3],rs='';
+      if(g[9]){var q=g[9].split('-'),us=+(home?q[1]:q[0]),th=+(home?q[0]:q[1]),rr=us>th?'W':us<th?'L':'T';rs='<div class="res '+rr+'">'+rr+' '+us+'–'+th+'</div>'}
+      return '<div class="row'+(ps&&!rs?' past':'')+'"><div class="d">'+esc(fd(g[0]))+'<br>'+esc(g[1]||"TBA")+'</div><div class="g">'+(home?'vs ':'at ')+opp(o)+
         (g[5]===1?'<span class="tag">'+esc(t[3])+'</span>':g[5]===2?'<span class="tag">Conference</span>':'')+
-        (V[g[4]]?'<div class="meta">'+esc(V[g[4]])+'</div>':'')+(ps?'':strm(g))+(g[8]?'<div class="meta"><i>'+esc(g[8])+'</i></div>':'')+'</div></div>'}
+        (V[g[4]]?'<div class="meta">'+esc(V[g[4]])+'</div>':'')+(ps?'':strm(g))+(g[8]?'<div class="meta"><i>'+esc(g[8])+'</i></div>':'')+'</div>'+rs+'</div>'}
     var e=i.e;return '<div class="row'+(ps?' past':'')+'"><div class="d">'+esc(fd(e[0]))+'<br>'+esc(e[1]||"TBA")+'</div><div class="g"><b>'+esc(e[2])+'</b><span class="tag">Event</span>'+
       (V[e[4]]?'<div class="meta">'+esc(V[e[4]])+'</div>':'')+'</div></div>'}
   x+=items.length?'<div class="card">'+(past.length?'<div id="pastw" style="display:none">'+past.map(function(i){return row(i,1)}).join("")+'</div><button class="more" id="pastb">Show '+past.length+' earlier game'+(past.length>1?'s':'')+'</button>':'')+

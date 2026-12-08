@@ -49,6 +49,23 @@ button,.date input,.search input{font:inherit;color:var(--text)}
 .meta a{color:var(--accent);text-decoration:none;font-weight:600}
 .tn{color:inherit;text-decoration:none}
 .tn:hover{text-decoration:underline}
+:root{--win:#0b7a4b;--loss:#b42318}
+@media (prefers-color-scheme:dark){:root{--win:#4cd08f;--loss:#ff8a80}}
+.co{margin-top:6px}
+.co summary{cursor:pointer;color:var(--accent);font-size:.82rem;font-weight:600;list-style:none}
+.co summary::-webkit-details-marker{display:none}
+.co summary::before{content:"▸ ";font-size:.75rem}
+.co[open] summary::before{content:"▾ "}
+.co table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:6px;table-layout:fixed}
+.co th{font-size:.74rem;font-weight:700;padding:6px 6px;text-align:center;background:var(--chip);color:var(--text)}
+.co th:first-child{text-align:left;background:none;color:var(--muted);font-weight:600;width:38%}
+.co td{border-top:1px solid var(--line);padding:6px;vertical-align:top;text-align:center;line-height:1.35}
+.co td:first-child{text-align:left;font-weight:600}
+.co td:first-child span{color:var(--muted);font-weight:400}
+.co td:first-child a{color:inherit;text-decoration:none}
+.co .W{color:var(--win);font-weight:700}.co .L{color:var(--loss);font-weight:700}
+.co .up{color:var(--muted)}
+.co .rec{display:block;font-weight:400;color:var(--muted);font-size:.7rem}
 .tools select{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 8px;font:inherit;font-size:.88rem;max-width:42%}
 </style></head><body><main>
 <h1>Minnesota Boys High School Basketball</h1>
@@ -64,7 +81,21 @@ button,.date input,.search input{font:inherit;color:var(--text)}
 </main>
 <script>
 var T=[],V=[],VH=[],G=[],E=[],days=[],filt=0,q="",confOnly=false,cfName="",strmOnly=false;
-var CN=["","A","AA","AAA","AAAA"];
+var CN=["","A","AA","AAA","AAAA"],BY=[],REC=[];
+function prep(){BY=T.map(function(){return[]});REC=T.map(function(){return[0,0]});
+  G.forEach(function(g,k){BY[g[2]].push(k);BY[g[3]].push(k);if(g[9]){var p=g[9].split("-"),a=+p[0],h=+p[1];if(a>h){REC[g[2]][0]++;REC[g[3]][1]++}else if(h>a){REC[g[3]][0]++;REC[g[2]][1]++}}})}
+function rec(i){return REC[i][0]+"-"+REC[i][1]}
+function sd(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}
+function cell(list,i){return list.map(function(x){if(x[9]){var p=x[9].split("-"),a=+p[0],h=+p[1],us=i===x[2]?a:h,th=i===x[2]?h:a,r=us>th?"W":us<th?"L":"T";
+    return '<span class="'+r+'">'+r+' '+us+'–'+th+'</span>'}return '<span class="up">'+esc(sd(x[0]))+'</span>'}).join("<br>")}
+function common(g){var A=g[2],H=g[3],oa={},oh={};
+  function col(t,o,m){BY[t].forEach(function(k){var x=G[k],op=x[2]===t?x[3]:x[2];if(op!==o){(m[op]=m[op]||[]).push(x)}})}
+  col(A,H,oa);col(H,A,oh);
+  var ops=Object.keys(oa).filter(function(o){return oh[o]}).map(Number);if(!ops.length)return "";
+  ops.sort(function(x,y){var dx=oa[x].concat(oh[x]).map(function(r){return r[0]}).sort()[0],dy=oa[y].concat(oh[y]).map(function(r){return r[0]}).sort()[0];return dx<dy?-1:dx>dy?1:0});
+  function hd(i){return '<th>'+esc(T[i][0])+'<span class="rec">'+rec(i)+'</span></th>'}
+  return '<details class="co"><summary>Common opponents ('+ops.length+')</summary><table><thead><tr><th>Opponents</th>'+hd(A)+hd(H)+'</tr></thead><tbody>'+
+    ops.map(function(o){return '<tr><td><a href="/team/'+slug(T[o][0])+'">'+esc(T[o][0])+'</a> <span>'+rec(o)+'</span></td><td>'+cell(oa[o],A)+'</td><td>'+cell(oh[o],H)+'</td></tr>'}).join("")+'</tbody></table></details>'}
 function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
 function lab(s){var p=s.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]);return d.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric",year:"numeric"})}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -104,6 +135,7 @@ function render(){
       (V[g[4]]?'<div class="meta">'+esc(V[g[4]])+'</div>':'')+strm(g)+rost([g[2],g[3]]);
     if(g[7])x+='<div class="warn">Strib Varsity lists '+esc(g[7])+'</div>';
     if(g[8])x+='<div class="note">'+esc(g[8])+'</div>';
+    x+=common(g);
     return x+'</div>'}).join(""):'<div class="empty">No head-to-head games listed for this filter — see events below.</div>';
   ee.innerHTML=evs.length?'<h2 class="th">Tournaments, scrimmages &amp; multi-team events</h2>'+evs.map(function(e){
     return '<div class="card ev"><div class="top"><span class="time">'+esc(e[1]||"Time TBA")+'</span><span class="tags"><span class="tag">Event</span></span></div>'+
@@ -121,7 +153,7 @@ document.getElementById("strm").onchange=function(e){strmOnly=e.target.checked;r
 document.getElementById("cf").onchange=function(e){cfName=e.target.value;render()};
 Array.prototype.forEach.call(document.querySelectorAll("#seg button"),function(b){b.onclick=function(){filt=+b.getAttribute("data-f");Array.prototype.forEach.call(document.querySelectorAll("#seg button"),function(x){x.classList.toggle("on",x===b)});render()}});
 fetch("games.json").then(function(r){return r.json()}).then(function(d){
-  T=d.T;V=d.V;VH=d.VH||[];G=d.G;E=d.E;
+  T=d.T;V=d.V;VH=d.VH||[];G=d.G;E=d.E;prep();
   var cs={};T.forEach(function(t){if(t[3]&&t[3]!=="Independent")cs[t[3]]=1});var sel=document.getElementById("cf");
   Object.keys(cs).sort().forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c;sel.appendChild(o)});
   var s={};G.forEach(function(g){s[g[0]]=1});E.forEach(function(e){s[e[0]]=1});days=Object.keys(s).sort();
